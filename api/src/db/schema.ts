@@ -12,3 +12,12 @@ export const users = pgTable('users', {
   sex: text('sex', { enum: ['male', 'female'] }),
   createdAt: timestamp('created_at').notNull().defaultNow(),
 })
+
+export const sessions = pgTable('sessions', {
+  // A hash of the cookie value, so a leaked database cannot be used to log in
+  id: text('id').primaryKey(),
+  userId: integer('user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+})
