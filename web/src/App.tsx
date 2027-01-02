@@ -1,24 +1,37 @@
-import { useEffect, useState } from 'react'
+import { Navigate, Outlet, Route, Routes } from 'react-router'
+import { useAuth } from './auth/context'
+import { HomePage } from './pages/HomePage'
+import { LoginPage } from './pages/LoginPage'
+import { NotFoundPage } from './pages/NotFoundPage'
+import { SignupPage } from './pages/SignupPage'
+
+// Pages for logged-in users only
+function PrivateRoute() {
+  const { user } = useAuth()
+  return user ? <Outlet /> : <Navigate to="/login" replace />
+}
+
+// Pages for visitors only
+function GuestRoute() {
+  const { user } = useAuth()
+  return user ? <Navigate to="/" replace /> : <Outlet />
+}
 
 function App() {
-  const [message, setMessage] = useState('Checking the server...')
-
-  useEffect(() => {
-    fetch('/api/health')
-      .then((response) => {
-        if (!response.ok) throw new Error('Server error')
-        return response.json()
-      })
-      .then((data) => setMessage(`Connected to ${data.app}`))
-      .catch(() => setMessage('Cannot reach the server. Is the API running?'))
-  }, [])
+  const { loading } = useAuth()
+  if (loading) return <p className="loading">Loading...</p>
 
   return (
-    <main>
-      <h1>RangeFit</h1>
-      <p>Honest calorie ranges for Nepali meals.</p>
-      <p role="status">{message}</p>
-    </main>
+    <Routes>
+      <Route element={<GuestRoute />}>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/signup" element={<SignupPage />} />
+      </Route>
+      <Route element={<PrivateRoute />}>
+        <Route path="/" element={<HomePage />} />
+      </Route>
+      <Route path="*" element={<NotFoundPage />} />
+    </Routes>
   )
 }
 
